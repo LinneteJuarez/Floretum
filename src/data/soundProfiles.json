@@ -1,0 +1,261 @@
+{
+  "FLOR-DALIA-001": {
+    "id_flor": "FLOR-DALIA-001",
+    "nombre": "Dalia",
+    "cuantitativo": {
+      "puntos": 3208929,
+      "brillo": 0.581,
+      "petalo": {
+        "tono": 39.5,
+        "saturacion": 0.918,
+        "brillo": 0.785,
+        "calidez": 0.993
+      },
+      "partes": {
+        "petalo": 0.085,
+        "hoja": 0.742,
+        "tallo": 0.013,
+        "otro": 0.16
+      },
+      "tallos": [
+        {
+          "x": -1.087,
+          "z": -0.596,
+          "y": -0.215,
+          "r": 0.1
+        },
+        {
+          "x": 0.564,
+          "z": -1.574,
+          "y": -0.213,
+          "r": 0.1
+        },
+        {
+          "x": 0.342,
+          "z": -0.165,
+          "y": -0.091,
+          "r": 0.1
+        }
+      ]
+    },
+    "cualitativo": {
+      "floracion": {
+        "meses": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "temporadas": {
+          "invierno": 0.5,
+          "primavera": 0,
+          "verano": 3,
+          "otono": 2.5
+        },
+        "principal": "verano",
+        "secundaria": "otono",
+        "peso": 0.8333333333333334
+      },
+      "usos": {
+        "efecto": "neutro",
+        "puntaje": 0,
+        "evidencia": [],
+        "registrados": null
+      }
+    },
+    "sonido": {
+      "instrumento": "arpa",
+      "instrumentoSecundario": "guitarra",
+      "mezclaSecundaria": 0.6,
+      "tonica": 1,
+      "modo": "mayor",
+      "escala": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "raiz": 61,
+      "notasPorCiclo": 16,
+      "cicloSeg": 16,
+      "velocidad": 0.72,
+      "ganancia": -9.5,
+      "densidad": 0.62,
+      "acorde": 3
+    },
+    "contorno": [
+      {
+        "radio": 0.503,
+        "densidad": 0.004,
+        "pan": 0.07
+      },
+      {
+        "radio": 0.203,
+        "densidad": 0.006,
+        "pan": 0.22
+      },
+      {
+        "radio": 0.599,
+        "densidad": 0.117,
+        "pan": 0.35
+      },
+      {
+        "radio": 0.664,
+        "densidad": 0.443,
+        "pan": 0.48
+      },
+      {
+        "radio": 0.714,
+        "densidad": 0.646,
+        "pan": 0.58
+      },
+      {
+        "radio": 0.607,
+        "densidad": 0.41,
+        "pan": 0.66
+      },
+      {
+        "radio": 0.557,
+        "densidad": 0.268,
+        "pan": 0.72
+      },
+      {
+        "radio": 0.346,
+        "densidad": 0.008,
+        "pan": 0.75
+      },
+      {
+        "radio": 0.385,
+        "densidad": 0.001,
+        "pan": 0.75
+      },
+      {
+        "radio": 0.269,
+        "densidad": 0.001,
+        "pan": 0.72
+      },
+      {
+        "radio": 0.249,
+        "densidad": 0.002,
+        "pan": 0.66
+      },
+      {
+        "radio": 0.14,
+        "densidad": 0.01,
+        "pan": 0.58
+      },
+      {
+        "radio": 0.57,
+        "densidad": 0.009,
+        "pan": 0.48
+      },
+      {
+        "radio": 0.714,
+        "densidad": 0.46,
+        "pan": 0.35
+      },
+      {
+        "radio": 0.691,
+        "densidad": 0.738,
+        "pan": 0.22
+      },
+      {
+        "radio": 0.742,
+        "densidad": 1,
+        "pan": 0.07
+      },
+      {
+        "radio": 0.75,
+        "densidad": 0.129,
+        "pan": -0.07
+      },
+      {
+        "radio": 0.477,
+        "densidad": 0.016,
+        "pan": -0.22
+      },
+      {
+        "radio": 0.559,
+        "densidad": 0.045,
+        "pan": -0.35
+      },
+      {
+        "radio": 0.722,
+        "densidad": 0.08,
+        "pan": -0.48
+      },
+      {
+        "radio": 0.807,
+        "densidad": 0.061,
+        "pan": -0.58
+      },
+      {
+        "radio": 0.873,
+        "densidad": 0.035,
+        "pan": -0.66
+      },
+      {
+        "radio": 0.661,
+        "densidad": 0.038,
+        "pan": -0.72
+      },
+      {
+        "radio": 1,
+        "densidad": 0.026,
+        "pan": -0.75
+      },
+      {
+        "radio": 0.849,
+        "densidad": 0.022,
+        "pan": -0.75
+      },
+      {
+        "radio": 0.715,
+        "densidad": 0.037,
+        "pan": -0.72
+      },
+      {
+        "radio": 0.776,
+        "densidad": 0.349,
+        "pan": -0.66
+      },
+      {
+        "radio": 0.872,
+        "densidad": 0.593,
+        "pan": -0.58
+      },
+      {
+        "radio": 0.881,
+        "densidad": 0.679,
+        "pan": -0.48
+      },
+      {
+        "radio": 0.827,
+        "densidad": 0.166,
+        "pan": -0.35
+      },
+      {
+        "radio": 0.278,
+        "densidad": 0.008,
+        "pan": -0.22
+      },
+      {
+        "radio": 0.664,
+        "densidad": 0.01,
+        "pan": -0.07
+      }
+    ],
+    "explicacion": [
+      "Floración «Junio–octubre en condiciones templadas; noviembre–diciembre en el registro de Chiapas consultado» → predomina verano con otoño de fondo → timbre de arpa (más guitarra, 60 %).",
+      "Color de los pétalos: matiz 39.5°, calidez 0.993 → tono mayor sobre Do♯, registro medio.",
+      "Brillo 0.581 → intensidad 0.72 y ganancia -9.5 dB.",
+      "Uso tradicional registrado: neutro (sin usos con efecto en la base) → 16 notas por ciclo de 16 s.",
+      "3,208,929 puntos → densidad 0.62, acordes de 3 notas.",
+      "Partes: pétalos 9 %, hojas 74 %, tallo 1 %; 3 capullos detectados."
+    ]
+  }
+}

@@ -4,6 +4,8 @@ const RECORD_BYTES = 16;
 const SAMPLE_RADIUS = 80;
 const MAX_POINTER_POINTS = 350_000;
 
+// Resume los puntos más cercanos a la cámara bajo el cursor: color, posición en el mundo,
+// cuántos son y qué tan dispersos están.
 export function samplePointCloud(points, camera, bounds, pointer) {
   const x = pointer.x - bounds.left;
   const y = pointer.y - bounds.top;
@@ -16,11 +18,10 @@ export function samplePointCloud(points, camera, bounds, pointer) {
 
   const stride = RECORD_BYTES * Math.max(1, Math.ceil(points.byteLength / RECORD_BYTES / MAX_POINTER_POINTS));
   for (let offset = 0; offset < points.byteLength; offset += stride) {
-    position.set(
-      points.getFloat32(offset, true),
-      points.getFloat32(offset + 4, true),
-      points.getFloat32(offset + 8, true),
-    ).applyMatrix4(camera.matrixWorldInverse);
+    const worldX = points.getFloat32(offset, true);
+    const worldY = points.getFloat32(offset + 4, true);
+    const worldZ = points.getFloat32(offset + 8, true);
+    position.set(worldX, worldY, worldZ).applyMatrix4(camera.matrixWorldInverse);
 
     const depth = -position.z;
     if (depth < camera.near || depth > camera.far) continue;
@@ -31,7 +32,7 @@ export function samplePointCloud(points, camera, bounds, pointer) {
     const distanceSquared = dx * dx + dy * dy;
     if (distanceSquared > SAMPLE_RADIUS ** 2) continue;
 
-    candidates.push({ offset, depth, dx, dy });
+    candidates.push({ offset, depth, dx, dy, worldX, worldY, worldZ });
     frontDepth = Math.min(frontDepth, depth);
   }
 
@@ -43,8 +44,11 @@ export function samplePointCloud(points, camera, bounds, pointer) {
   let sumX = 0;
   let sumY = 0;
   let sumSquared = 0;
+  let sumWorldX = 0;
+  let sumWorldY = 0;
+  let sumWorldZ = 0;
 
-  for (const { offset, depth, dx, dy } of candidates) {
+  for (const { offset, depth, dx, dy, worldX, worldY, worldZ } of candidates) {
     if (depth > depthLimit) continue;
     count += 1;
     red += points.getUint8(offset + 12);
@@ -53,6 +57,9 @@ export function samplePointCloud(points, camera, bounds, pointer) {
     sumX += dx;
     sumY += dy;
     sumSquared += dx * dx + dy * dy;
+    sumWorldX += worldX;
+    sumWorldY += worldY;
+    sumWorldZ += worldZ;
   }
 
   if (count < 2) return null;
@@ -65,5 +72,6 @@ export function samplePointCloud(points, camera, bounds, pointer) {
     spread: Math.sqrt(Math.max(0, sumSquared / count - (sumX / count) ** 2 - (sumY / count) ** 2)) / SAMPLE_RADIUS,
     depth: frontDepth,
     pan: (x / bounds.width) * 2 - 1,
+    world: { x: sumWorldX / count, y: sumWorldY / count, z: sumWorldZ / count },
   };
 }

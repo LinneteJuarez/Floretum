@@ -162,6 +162,11 @@ function loadArchive() {
   return book;
 }
 
+// Hojas de la base biocultural como registros; las usa también el agente de sonido.
+export function readArchive() {
+  return loadArchive();
+}
+
 function linkedTo(record, especie) {
   return [...LINK_FIELDS].some((field) => record[field] === especie);
 }
