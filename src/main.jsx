@@ -13,6 +13,7 @@ import {
 } from './shaders/pointCloud';
 import SpecimenAudio from './audio/SpecimenAudio.jsx';
 import { scanUrl } from './lib/scanUrl';
+import { SPLAT_REVEAL_DURATION_MS, createSplatReveal, easeInOutCubic, sampleHeightRange } from './lib/splatReveal';
 import './style.css';
 
 // Capa de rayos X: el Gaussian permanece debajo y cada máscara recorta
@@ -199,7 +200,7 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
     async function load() {
       setState('loading');
       setProgress(0);
-      setLoadStatus('Descargando Gaussian');
+      setLoadStatus('Cargando flor');
       try {
         const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark');
         if (cancelled) return;
@@ -240,9 +241,12 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
         controls.update();
         resize();
         resizeObserver.observe(host);
+        const reveal = await createSplatReveal();
+        if (cancelled) return;
         splat = new SplatMesh({
           url: scanUrl(specimen.file),
           enableLod: false,
+          objectModifier: reveal.modifier,
           onProgress: ({ loaded, total }) => {
             if (!cancelled && total) setProgress(Math.min(99, Math.round(100 * loaded / total)));
           },
@@ -253,15 +257,43 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
         if (splat.splats?.getNumSplats() !== specimen.splatCount) {
           throw new Error('La carga de Spark no coincide con el conteo del escaneo.');
         }
+        const [minY, maxY] = sampleHeightRange(splat.splats);
+        reveal.setRange(minY, maxY);
+        const skipReveal = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        reveal.setProgress(skipReveal ? 1 : 0);
         host.appendChild(canvas);
         viewerRef.current = { camera };
+        // El revelado arranca tras el primer frame para no contar la carga en GPU.
+        // El porcentaje en pantalla sigue a la aparición, no a la descarga.
+        let revealStart = null;
+        let revealDone = skipReveal;
+        let shownPercent = skipReveal ? 100 : 0;
         renderer.setAnimationLoop(() => {
           controls.update();
+          if (!revealDone && revealStart !== null) {
+            const t = Math.min(1, (performance.now() - revealStart) / SPLAT_REVEAL_DURATION_MS);
+            const eased = easeInOutCubic(t);
+            reveal.setProgress(eased);
+            splat.updateVersion();
+            const percent = Math.round(eased * 100);
+            if (!cancelled && percent !== shownPercent) {
+              shownPercent = percent;
+              setProgress(percent);
+            }
+            if (t >= 1) {
+              revealDone = true;
+              if (!cancelled) setState('ready');
+            }
+          }
           renderer.render(scene, camera);
+          if (!revealDone && revealStart === null) revealStart = performance.now();
         });
-        setProgress(100);
-        setLoadStatus('Visor listo');
-        setState('ready');
+        if (skipReveal) {
+          setProgress(100);
+          setState('ready');
+        } else {
+          setProgress(0);
+        }
       } catch (error) {
         if (cancelled) return;
         console.error(`No se pudo cargar ${specimen.name}`, error);
@@ -289,7 +321,8 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
       <span className="viewer-index">{specimen.number} / DALIA</span>
       <SpecimenAudio specimen={specimen} hostRef={hostRef} viewerRef={viewerRef} ready={state === 'ready'} enabled={soundEnabled} onEnabledChange={onSoundEnabledChange} />
       {state === 'ready' && <PointMaskLayer specimen={specimen} hoverTrail={hoverTrail} viewerRef={viewerRef} />}
-      {state !== 'ready' && <div className={`viewer-prompt ${state === 'error' ? 'is-error' : ''}`} role={state === 'error' ? 'alert' : 'status'} aria-live="polite"><strong>{state === 'loading' ? loadStatus : 'No se pudo abrir el archivo'}</strong>{state === 'loading' && <><span>{progress}% · La flor está tomando forma</span><span className="load-track" role="progressbar" aria-label="Progreso de carga" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><span style={{ width: `${Math.max(progress, 4)}%` }} /></span></>}{state === 'error' && <><span>Comprueba la conexión o intenta cargar el espécimen de nuevo.</span><button type="button" onClick={() => setRetryKey((key) => key + 1)}>Reintentar carga</button></>}</div>}
+      {state === 'loading' && <div className="viewer-prompt" role="progressbar" aria-label="Cargando flor" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><strong>{loadStatus}</strong><span>{progress}%</span></div>}
+      {state === 'error' && <div className="viewer-prompt is-error" role="alert"><strong>No se pudo abrir el archivo</strong><span>Comprueba la conexión o intenta cargar el espécimen de nuevo.</span><button type="button" onClick={() => setRetryKey((key) => key + 1)}>Reintentar carga</button></div>}
     </div>
   </>;
 }
