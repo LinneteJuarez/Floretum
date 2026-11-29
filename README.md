@@ -55,5 +55,5 @@ Los archivos se guardan en `public/scans/` (ignorada por git); súbelos a R2.
 - Compilar: `npm run build` (salida en `dist/pages`). Desplegar: `npx wrangler deploy`.
 - Define `VITE_SCAN_BASE_URL` con la URL HTTPS del bucket R2. Si se omite, usa el bucket `r2.dev` de prueba.
 - En R2, permite `GET` desde el origen del sitio desplegado.
-- Para el asistente, define `VITE_DALIA_WEBHOOK_URL` con un webhook HTTPS. En local usa el proxy `/api/n8n` hacia `127.0.0.1:5678`.
+- Para el agente de la dalia, copia `.env.example` a `.env` y define `OPENROUTER_API_KEY`. En local, la consulta va a `/api/genius-loci`.
 - Para probar el build: `npm run preview -- --mode pages --configLoader native` (requiere permitir `http://localhost:4173` en R2).

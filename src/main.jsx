@@ -200,7 +200,7 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
     async function load() {
       setState('loading');
       setProgress(0);
-      setLoadStatus('Cargando flor');
+      setLoadStatus('Preparando visor');
       try {
         const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark');
         if (cancelled) return;
@@ -292,7 +292,10 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
           setProgress(100);
           setState('ready');
         } else {
+          // El mensaje con porcentaje solo aparece junto con los visuales.
           setProgress(0);
+          setLoadStatus('Cargando flor');
+          setState('revealing');
         }
       } catch (error) {
         if (cancelled) return;
@@ -321,7 +324,8 @@ function SplatViewer({ specimen, soundEnabled, onSoundEnabledChange }) {
       <span className="viewer-index">{specimen.number} / DALIA</span>
       <SpecimenAudio specimen={specimen} hostRef={hostRef} viewerRef={viewerRef} ready={state === 'ready'} enabled={soundEnabled} onEnabledChange={onSoundEnabledChange} />
       {state === 'ready' && <PointMaskLayer specimen={specimen} hoverTrail={hoverTrail} viewerRef={viewerRef} />}
-      {state === 'loading' && <div className="viewer-prompt" role="progressbar" aria-label="Cargando flor" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><strong>{loadStatus}</strong><span>{progress}%</span></div>}
+      {state === 'loading' && <div className="viewer-prompt viewer-wait" role="status" aria-label="Descargando la flor"><i aria-hidden="true" /></div>}
+      {state === 'revealing' && <div className="viewer-prompt" role="progressbar" aria-label="Cargando flor" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><strong>{loadStatus}</strong><span>{progress}%</span></div>}
       {state === 'error' && <div className="viewer-prompt is-error" role="alert"><strong>No se pudo abrir el archivo</strong><span>Comprueba la conexión o intenta cargar el espécimen de nuevo.</span><button type="button" onClick={() => setRetryKey((key) => key + 1)}>Reintentar carga</button></div>}
     </div>
   </>;
@@ -338,11 +342,9 @@ function SpecimenCard({ specimen, soundEnabled, onSoundEnabledChange }) {
 }
 
 function DaliaAssistant({ specimen, onSpeciesData }) {
-  // Vite redirige esta ruta al Webhook local:
-  // http://localhost:5678/webhook-test/dalia
-  const n8nWebhookUrl = import.meta.env.VITE_DALIA_WEBHOOK_URL || '/api/n8n/webhook-test/dalia';
   const [pregunta, setPregunta] = useState('nombre_cientifico');
   const [respuesta, setRespuesta] = useState('');
+  const [fuentes, setFuentes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -366,9 +368,10 @@ function DaliaAssistant({ specimen, onSpeciesData }) {
     setLoading(true);
     setError('');
     setRespuesta('');
+    setFuentes([]);
 
     try {
-      const response = await fetch(n8nWebhookUrl, {
+      const response = await fetch('/api/genius-loci', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -377,29 +380,17 @@ function DaliaAssistant({ specimen, onSpeciesData }) {
         }),
       });
 
-      if (!response.ok) throw new Error('No se pudo conectar con n8n');
-
       const rawResponse = await response.text();
-      if (!rawResponse.trim()) {
-        throw new Error('EMPTY_N8N_RESPONSE');
-      }
-
-      let data = JSON.parse(rawResponse);
-      // n8n puede devolver el objeto directamente o envolverlo en un arreglo/items.
-      if (Array.isArray(data)) data = data[0] ?? {};
-      if (Array.isArray(data.items)) data = data.items[0] ?? {};
-
-      if (data.error) throw new Error(data.error);
+      const data = rawResponse.trim() ? JSON.parse(rawResponse) : {};
+      if (!response.ok || data.error) throw new Error(data.error || 'No se pudo consultar el archivo');
       if (data.especie) onSpeciesData?.(data.especie);
-      setRespuesta(
-        data.respuesta ||
-        data.visual?.descripcion ||
-        data.especie?.descripcion ||
-        'n8n no devolvió una respuesta.'
-      );
+      setRespuesta(data.respuesta || 'El archivo no devolvió una respuesta.');
+      setFuentes(Array.isArray(data.fuentes) ? data.fuentes : []);
     } catch (requestError) {
       console.error(requestError);
-      setError('No fue posible obtener una respuesta. Verifica que n8n esté ejecutándose.');
+      setError(requestError instanceof Error && requestError.message && !requestError.message.startsWith('Unexpected')
+        ? requestError.message
+        : 'No fue posible consultar el archivo de la dalia.');
     } finally {
       setLoading(false);
     }
@@ -430,6 +421,18 @@ function DaliaAssistant({ specimen, onSpeciesData }) {
         <div className="dalia-answer" aria-live="polite">
           <small>Respuesta registrada</small>
           <p>{respuesta}</p>
+          {fuentes.length > 0 && (
+            <ul className="dalia-sources" aria-label="Referencias">
+              {fuentes.map((fuente) => (
+                <li key={fuente.id}>
+                  {fuente.url
+                    ? <a href={fuente.url} target="_blank" rel="noopener noreferrer" title={fuente.autor || undefined}>{fuente.titulo}</a>
+                    : <span title={fuente.autor || undefined}>{fuente.titulo}</span>}
+                  {fuente.derechos && <small>© {fuente.derechos}</small>}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

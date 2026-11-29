@@ -2,6 +2,42 @@ import { cpSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { askDalia } from './server/geniusLoci.js';
+
+function geniusLociPlugin(env) {
+  for (const key of ['OPENROUTER_API_KEY', 'OPENROUTER_MODEL']) {
+    if (env[key]) process.env[key] = env[key];
+  }
+  return {
+    name: 'genius-loci',
+    configureServer(server) {
+      server.middlewares.use('/api/genius-loci', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end();
+          return;
+        }
+        const chunks = [];
+        req.on('data', (chunk) => chunks.push(chunk));
+        req.on('end', async () => {
+          try {
+            const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+            const result = await askDalia(body);
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify(result));
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'No se pudo consultar la dalia.';
+            const missing = message.startsWith('Faltan') || message.startsWith('El archivo no tiene');
+            res.statusCode = missing ? 400 : 502;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: message }));
+          }
+        });
+      });
+    },
+  };
+}
 
 const publicDirectory = fileURLToPath(new URL('./public', import.meta.url));
 const pagesAssetLimit = 25 * 1024 * 1024;
@@ -14,6 +50,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      geniusLociPlugin(loadEnv(mode, process.cwd(), '')),
       ...(pages ? [{
         name: 'pages-public-assets',
         apply: 'build',
