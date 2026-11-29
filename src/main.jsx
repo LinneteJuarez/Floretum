@@ -426,9 +426,8 @@ function DaliaAssistant({ specimen, onSpeciesData }) {
               {fuentes.map((fuente) => (
                 <li key={fuente.id}>
                   {fuente.url
-                    ? <a href={fuente.url} target="_blank" rel="noopener noreferrer" title={fuente.autor || undefined}>{fuente.titulo}</a>
-                    : <span title={fuente.autor || undefined}>{fuente.titulo}</span>}
-                  {fuente.derechos && <small>© {fuente.derechos}</small>}
+                    ? <a href={fuente.url} target="_blank" rel="noopener noreferrer">{fuente.titulo}</a>
+                    : <span>{fuente.titulo}</span>}
                 </li>
               ))}
             </ul>

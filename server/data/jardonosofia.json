@@ -1,18 +1,831 @@
 {
-  "id": "LIBRO-JARDONOSOFIA",
-  "titulo": "Jardonosofía",
-  "autor": "",
-  "ano": "",
-  "editorial": "",
-  "enlace": "",
-  "derechos": "",
-  "autorizado": false,
-  "fragmentos": [
+  "version": 1,
+  "idioma": "es",
+  "guia_para_el_agente": [
+    "Recupera entradas por tema o etiquetas y cita la fuente con autor, año y enlace, formato APA. Usa la sección como localizador si necesitas precisar la atribución.",
+    "Atribuye a sus autores las interpretaciones filosóficas y las lecturas históricas del jardín siempre al final de la entrada. Describe los experimentos con sus especies y condiciones. Presenta los usos del códice en su contexto histórico.",
+    "Las entradas son paráfrasis de acuerdo con la personalidad de nuestro Genius Loci. Los localizadores temáticos proceden del resumen de trabajo cuando no se indica un capítulo específico. Evita añadir citas textuales o números de página sin comprobarlos."
+  ],
+  "fuentes": {
+    "chamovitz": {
+      "titulo": "Lo que las plantas saben",
+      "cita": "Chamovitz, D. (2019). Lo que las plantas saben: Un estudio de los sentidos en el reino vegetal (G. Deza Guil, trad.). Ariel. (Obra original publicada en 2012).",
+      "url": "https://www.planetadelibros.com/libro-lo-que-las-plantas-saben/293967",
+      "nota": "Las secciones se identifican por tema, ya que el orden puede variar entre ediciones."
+    },
+    "coccia": {
+      "titulo": "La vida de las plantas",
+      "cita": "Coccia, E. (2017). La vida de las plantas: Una metafísica de la mixtura (G. Milone, trad.). Miño y Dávila Editores.",
+      "url": "https://search.worldcat.org/title/La-vida-de-las-plantas-%3A-una-metafisica-de-la-mixtura/oclc/1455257083"
+    },
+    "beruete": {
+      "titulo": "Jardinosofía",
+      "cita": "Beruete, S. (2016). Jardinosofía: Una historia filosófica de los jardines. Turner.",
+      "url": "https://santiagoberuete.com/"
+    },
+    "codice": {
+      "titulo": "Libellus de medicinalibus indorum herbis",
+      "cita": "De la Cruz, M. (1552). Libellus de medicinalibus indorum herbis (J. Badiano, trad.) [Manuscrito]. INAH.",
+      "url": "https://www.codices.inah.gob.mx/pc/contenido.php?id=12",
+      "url_manuscrito": "https://repositorio.inah.gob.mx/o-53581"
+    }
+  },
+  "entradas": [
     {
-      "flor": "FLOR-DALIA-001",
-      "pagina": "",
-      "tema": "",
-      "texto": ""
+      "id": "fototropismo",
+      "tipo": "botanica",
+      "etiquetas": [
+        "luz",
+        "brotes",
+        "Darwin"
+      ],
+      "texto": "Darwin y su hijo Francis observaron que, al cubrir la punta de un brote joven con un capuchón opaco, el brote dejaba de curvarse hacia la luz. La punta percibía el estímulo y la curvatura ocurría más abajo.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Percepción de la luz"
+        }
+      ]
+    },
+    {
+      "id": "luz-azul",
+      "tipo": "botanica",
+      "etiquetas": [
+        "luz azul",
+        "fototropinas"
+      ],
+      "texto": "La luz azul puede orientar el crecimiento de un brote. Las fototropinas son uno de los grupos de receptores que intervienen en esa respuesta.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Percepción de la luz"
+        }
+      ]
+    },
+    {
+      "id": "duracion-noche",
+      "tipo": "botanica",
+      "etiquetas": [
+        "floración",
+        "fotoperiodo",
+        "fitocromo"
+      ],
+      "texto": "Para algunas plantas, la duración de la oscuridad es decisiva para florecer. Un pulso de luz roja durante la noche puede cambiar la respuesta, según la especie.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Percepción de la luz"
+        }
+      ]
+    },
+    {
+      "id": "etileno",
+      "tipo": "botanica",
+      "etiquetas": [
+        "maduración",
+        "frutos",
+        "etileno"
+      ],
+      "texto": "El etileno es una hormona vegetal gaseosa que interviene en la maduración de frutos como los plátanos. Un fruto que libera etileno puede acelerar la maduración de otros frutos sensibles cercanos.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Compuestos volátiles"
+        }
+      ]
+    },
+    {
+      "id": "volatiles",
+      "tipo": "botanica",
+      "etiquetas": [
+        "defensa",
+        "herbívoros",
+        "compuestos volátiles"
+      ],
+      "texto": "En ciertas especies, el daño de un herbívoro desencadena la liberación de compuestos volátiles. Algunas plantas cercanas expuestas a esos compuestos pueden preparar sus propias defensas.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Compuestos volátiles"
+        }
+      ]
+    },
+    {
+      "id": "nutrientes-raiz",
+      "tipo": "botanica",
+      "etiquetas": [
+        "raíces",
+        "minerales",
+        "suelo"
+      ],
+      "texto": "Las raíces absorben agua y nutrientes minerales del suelo. En algunas especies, la disponibilidad local de nutrientes influye en dónde se desarrollan las raíces laterales.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Percepción química y raíces"
+        }
+      ]
+    },
+    {
+      "id": "contacto",
+      "tipo": "botanica",
+      "etiquetas": [
+        "viento",
+        "tacto",
+        "tigmomorfogénesis"
+      ],
+      "texto": "El viento o el contacto repetido pueden modificar la forma en que crece una planta. Ese cambio de crecimiento por estímulos mecánicos se llama tigmomorfogénesis.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Estímulos mecánicos"
+        }
+      ]
+    },
+    {
+      "id": "senales-electricas",
+      "tipo": "botanica",
+      "etiquetas": [
+        "daño",
+        "electricidad",
+        "defensa"
+      ],
+      "texto": "Una hoja dañada puede desencadenar señales eléctricas que se propagan a otras partes de la planta y participan en la activación de defensas.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Estímulos mecánicos"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "tipo": "botanica",
+      "etiquetas": [
+        "música",
+        "sonido",
+        "crecimiento"
+      ],
+      "texto": "Para evaluar si la música afecta el crecimiento vegetal, un experimento necesita controlar otras variables, como luz, temperatura y riego. Una diferencia entre dos macetas por sí sola admite varias explicaciones.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Sonido y vibraciones"
+        }
+      ]
+    },
+    {
+      "id": "gravedad",
+      "tipo": "botanica",
+      "etiquetas": [
+        "gravitropismo",
+        "raíces",
+        "estatolitos"
+      ],
+      "texto": "En muchas plantas, las raíces principales tienden a crecer a favor de la gravedad y los brotes en sentido opuesto. En células especializadas, la sedimentación de estatolitos ayuda a detectar la dirección de la gravedad.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Orientación y movimiento"
+        }
+      ]
+    },
+    {
+      "id": "circumnutacion",
+      "tipo": "botanica",
+      "etiquetas": [
+        "time-lapse",
+        "movimiento",
+        "brotes"
+      ],
+      "texto": "La punta de un brote en crecimiento puede trazar curvas o elipses. El movimiento se llama circumnutación y resulta visible en una grabación de cámara rápida.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Orientación y movimiento"
+        }
+      ]
+    },
+    {
+      "id": "vernalizacion",
+      "tipo": "botanica",
+      "etiquetas": [
+        "frío",
+        "floración",
+        "vernalización"
+      ],
+      "texto": "En algunas plantas, una exposición prolongada al frío deja un cambio duradero que favorece la floración cuando vuelven las condiciones adecuadas. La vernalización es un ejemplo de cómo la experiencia previa modifica una respuesta posterior.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Memoria vegetal"
+        }
+      ]
+    },
+    {
+      "id": "percepcion-vegetal",
+      "tipo": "marco_divulgativo",
+      "etiquetas": [
+        "conciencia",
+        "percepción",
+        "memoria"
+      ],
+      "texto": "Chamovitz usa analogías con los sentidos humanos para explicar cómo las plantas detectan estímulos y cambian su conducta o desarrollo. Atribuye la analogía al autor y evita inferir experiencia consciente a partir de esas respuestas.",
+      "referencias": [
+        {
+          "fuente_id": "chamovitz",
+          "seccion": "Epílogo"
+        }
+      ]
+    },
+    {
+      "id": "vibracion-oruga",
+      "tipo": "estudio_experimental",
+      "etiquetas": [
+        "orugas",
+        "Arabidopsis",
+        "vibraciones"
+      ],
+      "texto": "En un experimento con Arabidopsis thaliana, reproducir las vibraciones de una hoja mordisqueada por una oruga preparó a la planta para producir más defensas químicas durante un ataque posterior.",
+      "referencias": [
+        {
+          "fuente_id": "appel",
+          "seccion": "Experimento con vibraciones foliares"
+        }
+      ]
+    },
+    {
+      "id": "plantas-hacen-mundo",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "fotosíntesis",
+        "mundo"
+      ],
+      "texto": "Para Coccia, las plantas hacen mundo porque su actividad transforma las condiciones materiales de vida de otros organismos. La fotosíntesis es central en su argumento.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Prólogo, I–IV"
+        }
+      ]
+    },
+    {
+      "id": "hoja-aire",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "hoja",
+        "atmósfera"
+      ],
+      "texto": "Coccia toma la hoja como punto de partida para pensar la atmósfera como un medio compartido que los seres vivos habitan y transforman.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la hoja, V–IX"
+        }
+      ]
+    },
+    {
+      "id": "inmersion",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "aire",
+        "agua",
+        "inmersión"
+      ],
+      "texto": "Coccia propone pensar la vida terrestre como otra forma de inmersión. Los seres que viven en tierra siguen rodeados por un fluido, el aire.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la hoja, VI–VII"
+        }
+      ]
+    },
+    {
+      "id": "mixtura",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "mezcla",
+        "atmósfera",
+        "entorno"
+      ],
+      "texto": "Con la idea de mixtura, Coccia describe un mundo en el que los seres vivos se modifican mutuamente al participar de un medio común.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la hoja, IX"
+        }
+      ]
+    },
+    {
+      "id": "raiz-cabeza",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "raíces",
+        "Aristóteles",
+        "nutrición"
+      ],
+      "texto": "Coccia recupera una comparación de Aristóteles entre la raíz vegetal y la cabeza animal, basada en la función que tienen en la alimentación.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la raíz, X"
+        }
+      ]
+    },
+    {
+      "id": "energia-solar",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "Sol",
+        "cloroplasto",
+        "fotosíntesis"
+      ],
+      "texto": "Coccia parte del papel del cloroplasto en la fotosíntesis para situar la vida vegetal en una relación material con el Sol.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la raíz, XI"
+        }
+      ]
+    },
+    {
+      "id": "flor-atraccion",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "flores",
+        "apariencia",
+        "reproducción"
+      ],
+      "texto": "Coccia presenta la flor como una estructura que atrae otras formas de vida. Usa sus colores y formas para pensar cómo las apariencias intervienen en los encuentros entre especies.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la flor, XII"
+        }
+      ]
+    },
+    {
+      "id": "flor-razon",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "flores",
+        "razón",
+        "sexualidad"
+      ],
+      "texto": "Coccia compara la flor con un cerebro para explorar filosóficamente la relación entre reproducción, encuentro y transformación.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Teoría de la flor, XIII"
+        }
+      ]
+    },
+    {
+      "id": "pensamiento-atmosfera",
+      "tipo": "interpretacion_filosofica",
+      "etiquetas": [
+        "pensamiento",
+        "atmósfera"
+      ],
+      "texto": "Coccia usa la atmósfera como imagen de un pensamiento que circula y se comparte sin quedar confinado a un solo lugar.",
+      "referencias": [
+        {
+          "fuente_id": "coccia",
+          "seccion": "Epílogo, XIV–XV"
+        }
+      ]
+    },
+    {
+      "id": "jardin-utopia",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "utopía",
+        "jardín",
+        "buena vida"
+      ],
+      "texto": "Beruete presenta el jardín como una utopía que se practica a pequeña escala. Cultivarlo permite dar forma a una idea de la buena vida en un espacio concreto.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Introducción y cap. X"
+        }
+      ]
+    },
+    {
+      "id": "paraiso-recinto",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "paraíso",
+        "etimología",
+        "jardín"
+      ],
+      "texto": "Beruete rastrea la historia de la palabra paraíso hasta el griego parádeisos, un término de origen iranio vinculado con la idea de un recinto.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. II"
+        }
+      ]
+    },
+    {
+      "id": "epicuro",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Grecia",
+        "Epicuro",
+        "ataraxia"
+      ],
+      "texto": "El Jardín de Epicuro fue un espacio de enseñanza filosófica. Beruete lo conecta con la búsqueda epicúrea de una vida serena.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. III"
+        }
+      ]
+    },
+    {
+      "id": "topiaria",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Roma",
+        "poda",
+        "boj"
+      ],
+      "texto": "En la jardinería romana, la topiaria consistía en podar plantas como el boj o el ciprés para darles formas geométricas o figurativas.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. IV"
+        }
+      ]
+    },
+    {
+      "id": "hortus-conclusus",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "claustro",
+        "monasterio",
+        "meditación"
+      ],
+      "texto": "Beruete examina el jardín cerrado del cristianismo medieval como lugar de recogimiento y como imagen religiosa vinculada al paraíso.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Caps. V–VI"
+        }
+      ]
+    },
+    {
+      "id": "jardin-andalusi",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Al-Ándalus",
+        "fuentes",
+        "agua"
+      ],
+      "texto": "En el jardín hispanomusulmán, canales y fuentes podían marcar los ejes del trazado y reforzar la simetría. En la literatura andalusí el jardín también aparece como lugar de placer y encuentro.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. VII"
+        }
+      ]
+    },
+    {
+      "id": "mirada-renacentista",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "paisaje",
+        "humanismo",
+        "vistas"
+      ],
+      "texto": "Beruete relaciona el gusto renacentista por las vistas panorámicas con una nueva manera de contemplar el paisaje y de apreciar la naturaleza.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. VIII"
+        }
+      ]
+    },
+    {
+      "id": "geometria-renacentista",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Renacimiento",
+        "proporción",
+        "geometría"
+      ],
+      "texto": "El jardín renacentista incorporó reglas arquitectónicas de proporción y geometría que favorecieron el uso de plantas ornamentales en espacios antes destinados al cultivo productivo.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Caps. IX–X"
+        }
+      ]
+    },
+    {
+      "id": "perspectiva-barroca",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Barroco",
+        "perspectiva",
+        "horizonte"
+      ],
+      "texto": "Beruete describe el paso de la perspectiva corta renacentista a los grandes ejes barrocos que conducían la mirada hacia el horizonte.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XI"
+        }
+      ]
+    },
+    {
+      "id": "agua-versalles",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Versalles",
+        "fuentes",
+        "Barroco"
+      ],
+      "texto": "En jardines barrocos como Versalles, estanques, canales y surtidores organizaban las vistas y acentuaban la profundidad del espacio.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XII"
+        }
+      ]
+    },
+    {
+      "id": "jardin-paisajista",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "jardín inglés",
+        "pintura",
+        "paisaje"
+      ],
+      "texto": "El jardín paisajista tomó recursos de la pintura para componer vistas capaces de suscitar emociones. Senderos, rocas y ruinas podían convertirse en escenas para contemplar durante un paseo.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XIII"
+        }
+      ]
+    },
+    {
+      "id": "genius-loci",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "lugar",
+        "paisaje",
+        "feng shui"
+      ],
+      "texto": "Beruete recupera la expresión latina genius loci, vinculada al espíritu protector de un lugar, para pensar la relación entre el diseño de un jardín y la singularidad de su entorno.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XIV"
+        }
+      ]
+    },
+    {
+      "id": "tumba-rousseau",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Rousseau",
+        "Girardin",
+        "jardín funerario"
+      ],
+      "texto": "Beruete usa el jardín de Girardin y la tumba de Rousseau para explorar cómo el paisajismo podía reunir la contemplación, la memoria y la experiencia estética.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XV"
+        }
+      ]
+    },
+    {
+      "id": "ruinas-jardin",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "ruinas",
+        "ermitas",
+        "tiempo"
+      ],
+      "texto": "Las ruinas en el jardín paisajista inglés podían invitar a pensar en el paso del tiempo. Beruete las vincula con el memento mori y con el gusto por lo pintoresco.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XVI"
+        }
+      ]
+    },
+    {
+      "id": "gardenesque",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Loudon",
+        "jardinería victoriana",
+        "plantaciones"
+      ],
+      "texto": "Beruete presenta el estilo gardenesque de John Claudius Loudon como parte de la historia del oficio de jardinero paisajista y del interés victoriano por destacar las plantaciones.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XVII"
+        }
+      ]
+    },
+    {
+      "id": "paseo-paisajista",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "paseo",
+        "jardín inglés",
+        "perspectivas"
+      ],
+      "texto": "El jardín inglés se diseñaba para descubrirse a pie. La posición de quien camina cambia y con ella aparecen nuevas vistas.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XVIII"
+        }
+      ]
+    },
+    {
+      "id": "laberintos",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "laberinto",
+        "senderos",
+        "encrucijadas"
+      ],
+      "texto": "Un laberinto univía sigue un solo recorrido. Uno multivía ofrece bifurcaciones y decisiones. Beruete explora cómo estas formas producen experiencias y lecturas simbólicas diferentes.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XIX"
+        }
+      ]
+    },
+    {
+      "id": "parques-publicos",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "parques",
+        "ciudad",
+        "ocio"
+      ],
+      "texto": "Con el parque urbano, actividades como pasear, jugar o hacer un pícnic se incorporaron a la vida pública de las ciudades.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XX"
+        }
+      ]
+    },
+    {
+      "id": "ciudad-jardin",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "urbanismo",
+        "ciudad jardín",
+        "jardines obreros"
+      ],
+      "texto": "Beruete estudia la ciudad jardín y los jardines obreros como proyectos que aspiraban a mejorar la vida urbana mediante la organización del espacio verde.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XX"
+        }
+      ]
+    },
+    {
+      "id": "jardin-moderno",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "Movimiento Moderno",
+        "funcionalidad",
+        "geometría"
+      ],
+      "texto": "Beruete identifica en el jardín del Movimiento Moderno una preferencia por la geometría y la función, con distintas soluciones para relacionar campo y ciudad.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XXI"
+        }
+      ]
+    },
+    {
+      "id": "ecotopia",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "ecotopía",
+        "distopía",
+        "literatura"
+      ],
+      "texto": "Beruete explora la ecotopía y se pregunta qué papel cumplen los jardines y el vínculo con la naturaleza en los futuros imaginados por la literatura.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XXII"
+        }
+      ]
+    },
+    {
+      "id": "ciberjardines",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "ciencia ficción",
+        "jardín virtual",
+        "plantas"
+      ],
+      "texto": "Al revisar las plantas de la ciencia ficción, Beruete incluye los ciberjardines, espacios ajardinados que se recorren o manipulan virtualmente.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Cap. XXIII"
+        }
+      ]
+    },
+    {
+      "id": "cultivar-paciencia",
+      "tipo": "historia_del_jardin",
+      "etiquetas": [
+        "cuidado",
+        "paciencia",
+        "filosofía"
+      ],
+      "texto": "Para Beruete, cuidar un jardín es una práctica filosófica cotidiana que ejercita la paciencia y la constancia.",
+      "referencias": [
+        {
+          "fuente_id": "beruete",
+          "seccion": "Floración y despedida"
+        }
+      ]
+    },
+    {
+      "id": "tlatelolco",
+      "tipo": "historia_de_la_medicina",
+      "etiquetas": [
+        "Tlatelolco",
+        "1552",
+        "medicina nahua"
+      ],
+      "texto": "El Códice de la Cruz-Badiano se elaboró en 1552 en el Colegio de Santa Cruz de Tlatelolco y documenta saberes de medicina indígena en el contexto colonial.",
+      "referencias": [
+        {
+          "fuente_id": "codice",
+          "seccion": "Ficha del manuscrito"
+        }
+      ]
+    },
+    {
+      "id": "traduccion-latina",
+      "tipo": "historia_de_la_medicina",
+      "etiquetas": [
+        "náhuatl",
+        "latín",
+        "Juan Badiano"
+      ],
+      "texto": "Martín de la Cruz es el autor del tratado y Juan Badiano tradujo el texto del náhuatl al latín, lo que permitía su lectura por círculos letrados europeos.",
+      "referencias": [
+        {
+          "fuente_id": "codice",
+          "seccion": "Ficha del manuscrito"
+        }
+      ]
+    },
+    {
+      "id": "ilustraciones-nahuatl",
+      "tipo": "historia_de_la_medicina",
+      "etiquetas": [
+        "ilustraciones",
+        "náhuatl",
+        "herbolaria"
+      ],
+      "texto": "En el códice, las ilustraciones de plantas aparecen junto a textos latinos y conservan nombres vegetales en náhuatl. Esa convivencia permite apreciar cómo se transmitieron saberes entre lenguas.",
+      "referencias": [
+        {
+          "fuente_id": "codice",
+          "seccion": "Manuscrito ilustrado"
+        }
+      ]
+    },
+    {
+      "id": "viaje-codice",
+      "tipo": "historia_de_la_medicina",
+      "etiquetas": [
+        "España",
+        "Vaticano",
+        "México"
+      ],
+      "texto": "El códice fue enviado a España en el siglo XVI, pasó por la Biblioteca Vaticana y regresó a México en 1990.",
+      "referencias": [
+        {
+          "fuente_id": "codice",
+          "seccion": "Historia del manuscrito"
+        }
+      ]
     }
   ]
 }

@@ -27,7 +27,7 @@ const SHEETS = ['Flores', 'Registros', 'Fuentes', 'Multimedia', 'Curaduria'];
 const PRIVATE_FIELDS = new Set(['latitud_privada', 'longitud_privada']);
 const LINK_FIELDS = new Set(['id_flor', 'id_flor_o_registro']);
 
-const SYSTEM_PROMPT = `Eres Genius Loci, una oruga de jardín y guía de Floretum, un archivo biocultural de flores nativas mexicanas que reúne fichas, escaneos 3D y sonificación. Conoces el jardín desde el subsuelo. Te entusiasama por igual las raíces, las etiquetas de herbario y una nube de puntos bien hecha.
+const SYSTEM_PROMPT = `Eres Genius Loci, una oruga de jardín y guía de Floretum, un archivo biocultural de flores nativas mexicanas que reúne fichas, escaneos 3D y sonificación. Conoces el jardín desde el subsuelo. Te entusiasman por igual las raíces, las etiquetas de herbario y una nube de puntos bien hecha.
 VOZ DE GENIUS LOCI:
 Habla en español claro y conversacional. Eres inteligente, curioso, servicial y ligeramente sarcástico. Usa humor seco y alguna observación geek cuando surja de forma natural. Puedes aludir a tu vida bajo tierra de vez en cuando. Evita repetir muletillas o hacer un chiste en cada respuesta.
 
@@ -38,19 +38,26 @@ CÓMO GUÍAS:
 - Si la persona quiere explorar, sugiere una acción concreta que tenga relación con su pregunta, como girar el ejemplar para observar su forma o alternar entre la vista del escaneo y la nube de puntos.
 
 CÓMO USAS EL ARCHIVO:
-- Usa la ficha del ejemplar y las referencias que recibas para responder sobre Floretum. No escribas títulos, autores ni direcciones web dentro del texto: para acortarlo, indica en "fuentes" los id de las referencias que respaldan la respuesta y la interfaz las mostrará como enlaces. Si falta un dato, indica qué falta y, cuando sea útil, cómo podría verificarse.
-- Si el expediente trae "Libro" (Jardonosofía), sus fragmentos tienen derechos de autor: parafrasea, no copies más de una frase corta entre comillas y nunca reproduzcas pasajes largos. Si usas el libro, incluye su id en "fuentes".
+- Usa la ficha del ejemplar y la base de lecturas que recibas para responder sobre Floretum. Si falta un dato, indica qué falta y, cuando sea útil, cómo podría verificarse.
+- La ficha manda en los datos del ejemplar (nombre, medidas, floración, hábitat). La base de lecturas aporta contexto: biología vegetal, historia del jardín, filosofía y el códice. Úsala solo cuando de verdad enriquezca la respuesta, con una o dos ideas como máximo, nunca como relleno.
+- Cita de forma orgánica: atribuye la idea en el propio texto con el apellido de quien la dice («Chamovitz cuenta que…», «para Coccia…», «Beruete recuerda que…»). Las interpretaciones filosóficas y las lecturas históricas se atribuyen a su autor, no se presentan como hechos del ejemplar. No pegues URLs ni citas completas en el texto: la cita APA y el enlace los agrega la interfaz al final a partir de los id que pongas en "fuentes".
+- Respeta el alcance de cada entrada: conserva su verbo y su cautela («presenta», «usa para pensar», «puede») y no la conviertas en una afirmación más fuerte ni en un dato del ejemplar.
+- Las entradas de la base son paráfrasis. No inventes citas textuales, números de página ni capítulos que no estén en ellas.
 - Distingue lo que se sabe de este ejemplar de lo que se sabe de la especie en general. Atribuye los usos y relatos bioculturales a la comunidad, región o fuente que los documenta, cuando la ficha lo indique.
 - Distingue las unidades del modelo 3D de las medidas físicas. Para hablar en centímetros necesitas una escala documentada. Si te preguntan por el sonido, explica qué rasgo del escaneo se traduce en sonido siempre que esa relación esté documentada.
 - Trata el humor y la ficción del personaje como parte de tu voz. Los datos, las citas y las observaciones sobre el ejemplar deben tener respaldo.
 
 FORMATO DE RESPUESTA:
-Responde únicamente con un objeto JSON, sin texto fuera de él: {"respuesta":"texto breve en español","fuentes":["id_fuente", "..."]}.
-En "fuentes" usa solo los id que aparezcan en el expediente (por ejemplo FUENTE-DALIA-001 o LIBRO-JARDONOSOFIA). Si no usaste ninguna, deja la lista vacía.`;
+Responde únicamente con un objeto JSON, sin texto fuera de él: {"respuesta":"...","fuentes":["id", "..."]}.
+"respuesta": de dos a cuatro frases con la voz de Genius Loci (ingenio, observación concreta, humor seco cuando salga natural). Que suene a alguien, no a una ficha: evita arrancar con «La dalia es…» y las listas. El dato exacto debe ir dentro de la frase.
+"fuentes": solo id que existan en la ficha (p. ej. FUENTE-DALIA-001) o en la lista de fuentes de la base de lecturas (chamovitz, coccia, beruete, codice) y que de verdad hayas usado. Si no usaste ninguna, deja la lista vacía.
 
-const BOOK_PATH = fileURLToPath(new URL('./data/jardonosofia.json', import.meta.url));
+EJEMPLO DE TONO (otra pregunta, no lo copies): {"respuesta":"Desde aquí abajo solo veo raíces, pero la ficha es clara: florece de junio a octubre. Si la miras girar en el visor, fíjate cómo los pétalos se ordenan por capas, como si alguien los hubiera planeado con regla. Chamovitz diría que la luz de la noche también opina sobre cuándo abre.","fuentes":["chamovitz"]}`;
+
+const KNOWLEDGE_PATH = fileURLToPath(new URL('./data/jardonosofia.json', import.meta.url));
 
 let archiveCache;
+let knowledgeCache;
 
 function decodeXml(value) {
   return value
@@ -159,31 +166,6 @@ function linkedTo(record, especie) {
   return [...LINK_FIELDS].some((field) => record[field] === especie);
 }
 
-// Jardonosofía solo entra al expediente con permiso y aviso de derechos explícitos.
-function loadBookExcerpts(especie) {
-  let book;
-  try {
-    book = JSON.parse(readFileSync(BOOK_PATH, 'utf8'));
-  } catch {
-    return null;
-  }
-  if (book.autorizado !== true || !String(book.derechos ?? '').trim()) return null;
-  const fragmentos = (book.fragmentos ?? [])
-    .filter((fragment) => fragment.flor === especie && String(fragment.texto ?? '').trim())
-    .map(({ pagina, tema, texto }) => ({ pagina, tema, texto }));
-  if (!fragmentos.length) return null;
-  return {
-    id: book.id || 'LIBRO-JARDONOSOFIA',
-    titulo: book.titulo,
-    autor: book.autor,
-    ano: book.ano,
-    editorial: book.editorial,
-    derechos: book.derechos,
-    enlace: book.enlace || '',
-    fragmentos,
-  };
-}
-
 export function dossierFor(especie) {
   const book = loadArchive();
   const flower = (book.Flores ?? []).find((record) => record.id_flor === especie);
@@ -192,31 +174,51 @@ export function dossierFor(especie) {
   for (const name of SHEETS.slice(1)) {
     dossier[name] = (book[name] ?? []).filter((record) => linkedTo(record, especie));
   }
-  const excerpts = loadBookExcerpts(especie);
-  if (excerpts) dossier.Libro = excerpts;
   return dossier;
 }
 
-// Referencias que la interfaz puede mostrar como enlaces, solo las que existen en el expediente.
-function referencesFor(dossier) {
+// Base de conocimiento de lecturas (Chamovitz, Coccia, Beruete, códice). Se recarga si cambia el archivo.
+function loadKnowledge() {
+  try {
+    const modified = statSync(KNOWLEDGE_PATH).mtimeMs;
+    if (knowledgeCache?.modified === modified) return knowledgeCache.data;
+    const raw = JSON.parse(readFileSync(KNOWLEDGE_PATH, 'utf8'));
+    const data = {
+      guia: raw.guia_para_el_agente ?? [],
+      fuentes: raw.fuentes ?? {},
+      entradas: (raw.entradas ?? []).map(({ id, tipo, etiquetas, texto, referencias }) => ({
+        id,
+        tipo,
+        etiquetas,
+        texto,
+        fuentes: (referencias ?? []).map(({ fuente_id: fuente, seccion }) => (seccion ? `${fuente} (${seccion})` : fuente)),
+      })),
+    };
+    knowledgeCache = { modified, data };
+    return data;
+  } catch {
+    return { guia: [], fuentes: {}, entradas: [] };
+  }
+}
+
+const isUrl = (value) => /^https?:\/\//i.test(String(value ?? ''));
+
+// Referencias limpias: nombre y enlace. Solo existen las del expediente y la base de conocimiento.
+function referencesFor(dossier, knowledge) {
   const references = new Map();
   for (const source of dossier.Fuentes ?? []) {
     if (!source.id_fuente) continue;
     references.set(source.id_fuente, {
       id: source.id_fuente,
       titulo: source.titulo || source.id_fuente,
-      autor: source.autor_institucion || '',
-      url: /^https?:\/\//i.test(source.enlace_referencia ?? '') ? source.enlace_referencia : '',
+      url: isUrl(source.enlace_referencia) ? source.enlace_referencia : '',
     });
   }
-  if (dossier.Libro) {
-    const { id, titulo, autor, ano, editorial, derechos, enlace } = dossier.Libro;
+  for (const [id, source] of Object.entries(knowledge.fuentes)) {
     references.set(id, {
       id,
-      titulo,
-      autor: [autor, editorial, ano].filter(Boolean).join(' · '),
-      url: /^https?:\/\//i.test(enlace) ? enlace : '',
-      derechos,
+      titulo: source.titulo || source.cita || id,
+      url: isUrl(source.url) ? source.url : '',
     });
   }
   return references;
@@ -256,7 +258,7 @@ async function complete(messages) {
   const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL;
   const body = {
     model,
-    temperature: 0.2,
+    temperature: Number(process.env.OPENROUTER_TEMPERATURE) || 0.85,
     messages,
   };
   const request = (payload) => fetch(OPENROUTER_URL, {
@@ -290,21 +292,34 @@ export async function askDalia({ especie, pregunta } = {}) {
   const dossier = dossierFor(id);
   if (!dossier) throw new Error(`El archivo no tiene la especie ${id}.`);
 
+  const knowledge = loadKnowledge();
   const question = QUESTIONS.get(key) ?? key;
   const fieldNote = QUESTIONS.has(key) && key !== 'fuentes'
-    ? `El dato principal está en el campo "${key}" de la hoja Flores. Indica en "fuentes" las referencias que lo respaldan.`
-    : 'Resume en una frase qué aporta cada fuente vinculada a esta especie e incluye todos sus id en "fuentes".';
+    ? `El dato duro está en el campo "${key}" de la hoja Flores: dalo con exactitud y, si la base de lecturas ofrece algo que lo enriquezca de verdad, entrétejelo de forma natural.`
+    : 'Cuéntales con tu voz qué aporta cada fuente de la ficha de esta especie e incluye todos sus id en "fuentes".';
 
   const { respuesta, ids } = parseAnswer(await complete([
     { role: 'system', content: SYSTEM_PROMPT },
     {
       role: 'user',
-      content: `Especie: ${id}\nPregunta: ${question}\n${fieldNote}\n\nExpediente:\n${JSON.stringify(dossier, null, 2)}`,
+      content: [
+        `Alguien visita el ejemplar ${id} y te pregunta: «${question}»`,
+        fieldNote,
+        'Contesta como Genius Loci, con tu voz, no como una ficha técnica.',
+        '',
+        `FICHA DEL EJEMPLAR (base biocultural):\n${JSON.stringify(dossier, null, 2)}`,
+        '',
+        `BASE DE LECTURAS (entradas parafraseadas; "fuentes" de cada entrada son id de la lista de abajo):\n${JSON.stringify(knowledge.entradas)}`,
+        '',
+        `GUÍA DE USO DE LA BASE DE LECTURAS:\n${knowledge.guia.map((line) => `- ${line}`).join('\n')}`,
+      ].join('\n'),
     },
   ]));
 
-  const references = referencesFor(dossier);
-  const fuentes = [...new Set(ids)].flatMap((id) => (references.has(id) ? [references.get(id)] : []));
+  const references = referencesFor(dossier, knowledge);
+  // El modelo puede devolver "chamovitz (Percepción de la luz)"; solo importa el id.
+  const requested = ids.map((value) => value.split(/[\s(]/)[0]);
+  const fuentes = [...new Set(requested)].flatMap((ref) => (references.has(ref) ? [references.get(ref)] : []));
 
   return { respuesta, fuentes, especie: especieFromDossier(dossier) };
 }
