@@ -12,12 +12,8 @@ import {
   POINT_CLOUD_RENDER_FPS,
 } from './shaders/pointCloud';
 import SpecimenAudio from './audio/SpecimenAudio.jsx';
+import { scanUrl } from './lib/scanUrl';
 import './style.css';
-
-function scanUrl(filename) {
-  const base = import.meta.env.VITE_SCAN_BASE_URL.replace(/\/+$/, '');
-  return `${base}/${encodeURIComponent(filename)}`;
-}
 
 // Capa de rayos X: el Gaussian permanece debajo y cada máscara recorta
 // una nube de puntos a escala completa, sin volver a centrar la flor.

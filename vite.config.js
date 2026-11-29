@@ -35,6 +35,11 @@ export default defineConfig(({ mode }) => {
       port: 3002,
       strictPort: true,
       proxy: {
+        '/scans': {
+          target: scanBaseUrl.replace(/\/+$/, ''),
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/scans/, ''),
+        },
         '/api/n8n': {
           target: 'http://127.0.0.1:5678',
           changeOrigin: true,
@@ -53,7 +58,7 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               { name: 'react', test: /node_modules[\\/]react(?:-dom)?[\\/]/ },
-              { name: 'splat-viewer', test: /node_modules[\\/](@mkkellogg|three)[\\/]/ },
+              { name: 'splat-viewer', test: /node_modules[\\/]three[\\/]/ },
             ],
           },
         },

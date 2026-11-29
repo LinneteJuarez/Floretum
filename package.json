@@ -5,19 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3002",
-    "build": "npm run build:pages",
-    "build:pages": "vite build --mode pages --configLoader native",
-    "build:local": "npm run convert:splats && vite build",
-    "convert:flowers": "node scripts/convert-houdini-splats.mjs",
-    "convert:spz": "node scripts/convert-dalia-spz.mjs",
+    "build": "vite build --mode pages --configLoader native",
     "preview": "vite preview",
-    "convert:splats": "node scripts/convert-splats.mjs"
+    "convert:full": "node scripts/convert-dalia-full.mjs",
+    "convert:csv": "node scripts/convert-dalia-csv.mjs",
+    "convert:spz": "node scripts/convert-dalia-spz.mjs"
   },
   "dependencies": {
-    "@mkkellogg/gaussian-splats-3d": "^0.4.7",
     "@sparkjsdev/spark": "^2.4.0",
     "lenis": "^1.3.28",
-    "lucide-react": "^1.80.0",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

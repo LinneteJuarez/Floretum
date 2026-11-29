@@ -1,3 +1,5 @@
+import { scanUrl } from '../lib/scanUrl.js';
+
 const POINT_BYTES = 16;
 const SECTOR_COUNT = 72;
 export const DURATION = 16;
@@ -9,8 +11,7 @@ export function colorBrightness(red, green, blue) {
 
 //lectura del archivo de puntos escaneo
 export async function loadPointCloud(specimen, signal) {
-  const url = `${import.meta.env.BASE_URL}scans/${specimen.pointsFile}`;
-  const response = await fetch(url, { signal });
+  const response = await fetch(scanUrl(specimen.pointsFile), { signal });
 
   if (!response.ok) {
     throw new Error(`No se pudo cargar ${specimen.pointsFile}`);
