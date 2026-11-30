@@ -16,9 +16,10 @@ async function post(body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const raw = await response.text();
-  const data = raw.trim() ? JSON.parse(raw) : {};
-  if (!response.ok || data.error) throw new Error(data.error || 'No se pudo consultar el archivo');
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || data.error) {
+    throw new Error(data?.error || `No se pudo consultar el archivo (HTTP ${response.status}).`);
+  }
   return data;
 }
 

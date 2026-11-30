@@ -9,3 +9,6 @@ public/scans/
 
 # Preguntas que Genius Loci no pudo verificar (pueden incluir texto de visitantes).
 server/logs/
+
+# Estado local de wrangler (wrangler dev).
+.wrangler/

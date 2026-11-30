@@ -2,23 +2,28 @@
 // Recupera fragmentos de la base biocultural, las lecturas y las reglas de sonido, y pide a OpenRouter
 // que los redacte con su voz y devuelva el id de lo que usó.
 import { appendFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { Buffer } from 'node:buffer';
 import { inflateRawSync } from 'node:zlib';
-import { fileURLToPath } from 'node:url';
 import { TEMAS, buildCorpus, search } from './retrieval.js';
 
-const DATABASE_PATH = fileURLToPath(new URL('../public/data/base_datos_flores_biocultural_dalia.xlsx', import.meta.url));
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';
+
+export class OpenRouterError extends Error {
+  constructor(status) {
+    const messages = {
+      401: 'OpenRouter rechazó la llave configurada (401).',
+      402: 'OpenRouter indicó que faltan créditos (402).',
+      403: 'OpenRouter denegó el acceso a la consulta (403).',
+      429: 'OpenRouter alcanzó un límite de solicitudes (429).',
+    };
+    super(messages[status] ?? `OpenRouter no pudo responder (${status}).`);
+  }
+}
 
 const SHEETS = ['Flores', 'Registros', 'Fuentes', 'Multimedia', 'Curaduria'];
 const PRIVATE_FIELDS = new Set(['latitud_privada', 'longitud_privada']);
 const LINK_FIELDS = new Set(['id_flor', 'id_flor_o_registro']);
-
-const KNOWLEDGE_PATH = fileURLToPath(new URL('./data/jardonosofia.json', import.meta.url));
-const SONIFICATION_PATH = fileURLToPath(new URL('./data/sonificacion.json', import.meta.url));
-const PROFILES_PATH = fileURLToPath(new URL('../src/data/soundProfiles.json', import.meta.url));
-const LOG_PATH = fileURLToPath(new URL('./logs/preguntas-sin-respuesta.jsonl', import.meta.url));
 
 let archiveCache;
 
@@ -108,10 +113,17 @@ function recordsFromSheet(rows) {
 }
 
 function loadArchive() {
-  const modified = statSync(DATABASE_PATH).mtimeMs;
+  const path = new URL('../public/data/base_datos_flores_biocultural_dalia.xlsx', import.meta.url);
+  const modified = statSync(path).mtimeMs;
   if (archiveCache?.modified === modified) return archiveCache.book;
 
-  const zip = readZip(readFileSync(DATABASE_PATH));
+  const book = parseArchive(readFileSync(path));
+  archiveCache = { modified, book };
+  return book;
+}
+
+export function parseArchive(bytes) {
+  const zip = readZip(Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes));
   const strings = sharedStrings(zip.get('xl/sharedStrings.xml').toString('utf8'));
   const relations = new Map([...zip.get('xl/_rels/workbook.xml.rels').toString('utf8').matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)]
     .map((rel) => [rel[1], rel[2].replace(/^\//, '')]));
@@ -121,7 +133,6 @@ function loadArchive() {
     const path = target?.startsWith('xl/') ? target : `xl/${target}`;
     book[sheet[1]] = recordsFromSheet(sheetRows(zip.get(path).toString('utf8'), strings));
   }
-  archiveCache = { modified, book };
   return book;
 }
 
@@ -134,8 +145,7 @@ function linkedTo(record, especie) {
   return [...LINK_FIELDS].some((field) => record[field] === especie);
 }
 
-export function dossierFor(especie) {
-  const book = loadArchive();
+export function dossierFor(especie, book = loadArchive()) {
   const flower = (book.Flores ?? []).find((record) => record.id_flor === especie);
   if (!flower) return null;
   const dossier = { Flores: [flower] };
@@ -150,26 +160,30 @@ const jsonCache = new Map();
 function readJson(path, fallback) {
   try {
     const modified = statSync(path).mtimeMs;
-    const hit = jsonCache.get(path);
+    const hit = jsonCache.get(path.href);
     if (hit?.modified === modified) return hit.data;
     const data = JSON.parse(readFileSync(path, 'utf8'));
-    jsonCache.set(path, { modified, data });
+    jsonCache.set(path.href, { modified, data });
     return data;
   } catch {
     return fallback;
   }
 }
 
-function loadKnowledge() {
-  const raw = readJson(KNOWLEDGE_PATH, {});
-  return { fuentes: raw.fuentes ?? {}, entradas: raw.entradas ?? [] };
+function loadSupportData() {
+  return {
+    knowledge: readJson(new URL('./data/jardonosofia.json', import.meta.url), {}),
+    sonificacion: readJson(new URL('./data/sonificacion.json', import.meta.url), null),
+    profiles: readJson(new URL('../src/data/soundProfiles.json', import.meta.url), {}),
+  };
 }
 
 // Preguntas que no pudimos responder con respaldo; sirven para ampliar el archivo.
 function logUnanswered(entry) {
   try {
-    mkdirSync(dirname(LOG_PATH), { recursive: true });
-    appendFileSync(LOG_PATH, `${JSON.stringify({ fecha: new Date().toISOString(), ...entry })}\n`);
+    const log = new URL('./logs/preguntas-sin-respuesta.jsonl', import.meta.url);
+    mkdirSync(new URL('.', log), { recursive: true });
+    appendFileSync(log, `${JSON.stringify({ fecha: new Date().toISOString(), ...entry })}\n`);
   } catch (error) {
     console.warn('No se pudo guardar la pregunta sin respuesta', error);
   }
@@ -226,14 +240,14 @@ function parseAnswer(text) {
   }
 }
 
-async function complete(messages) {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+async function complete(messages, env, origin) {
+  const apiKey = env.OPENROUTER_API_KEY;
   if (!apiKey) {
     throw new Error('Falta OPENROUTER_API_KEY. Agrégala en .env y reinicia el servidor.');
   }
   const body = {
-    model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
-    temperature: Number(process.env.OPENROUTER_TEMPERATURE) || 0.85,
+    model: env.OPENROUTER_MODEL || DEFAULT_MODEL,
+    temperature: Number(env.OPENROUTER_TEMPERATURE) || 0.85,
     messages,
   };
   const request = (payload) => fetch(OPENROUTER_URL, {
@@ -241,7 +255,7 @@ async function complete(messages) {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'http://localhost:3002',
+      'HTTP-Referer': origin,
       'X-Title': 'Floretum',
     },
     body: JSON.stringify(payload),
@@ -250,10 +264,8 @@ async function complete(messages) {
 
   let response = await request({ ...body, response_format: { type: 'json_object' } });
   if (response.status === 400) response = await request(body);
+  if (!response.ok) throw new OpenRouterError(response.status);
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || 'OpenRouter no pudo responder.');
-  }
   const text = payload?.choices?.[0]?.message?.content;
   if (typeof text !== 'string' || !text.trim()) throw new Error('OpenRouter no devolvió texto.');
   return text;
@@ -278,7 +290,7 @@ async function consult(context, { instruccion, primary, extra = [], evidence = [
         renderChunks('\nTEMAS YA EXPLORADOS (úsalos para conectar si hay relación real):', extra),
       ].filter((line) => line !== '').join('\n'),
     },
-  ]));
+  ], context.env, context.origin));
 
   const known = new Map([...primary, ...extra].map((item) => [item.id, item]));
   const cited = [...new Set(answer.ids)].flatMap((id) => (known.has(id) ? [known.get(id)] : []));
@@ -293,16 +305,17 @@ async function consult(context, { instruccion, primary, extra = [], evidence = [
 }
 
 const UNVERIFIED = [
-  'Eso todavía no lo tengo verificado. Prefiero decirte que no sé a inventarte algo desde aquí abajo; dejé tu pregunta anotada para que se revise y entre al archivo.',
-  'Mmm, de eso no tengo respaldo en el archivo, y yo no hablo de lo que no puedo comprobar. Tu pregunta quedó guardada para que alguien la verifique.',
-  'Ahí me quedo sin raíz: no lo tengo verificado todavía. La anoté para que se revise y, si procede, la sumemos a lo que sé.',
+  'Eso todavía no lo tengo verificado. Prefiero decirte que no sé a inventarte algo desde aquí abajo.',
+  'Mmm, de eso no tengo respaldo en el archivo, y yo no hablo de lo que no puedo comprobar.',
+  'Ahí me quedo sin raíz: no lo tengo verificado todavía.',
 ];
 
 function unverified(context, question, reason, best = 0) {
-  logUnanswered({ especie: context.id, pregunta: question, motivo: reason, mejor: Number(best.toFixed(1)) });
+  context.reportUnanswered?.({ especie: context.id, pregunta: question, motivo: reason, mejor: Number(best.toFixed(1)) });
+  const logged = context.reportUnanswered ? ' Dejé tu pregunta anotada para que se revise.' : '';
   const suggestion = context.siguiente ? ` Mientras tanto, ¿seguimos con ${context.siguiente.label}?` : '';
   return {
-    respuesta: UNVERIFIED[question.length % UNVERIFIED.length] + suggestion,
+    respuesta: UNVERIFIED[question.length % UNVERIFIED.length] + logged + suggestion,
     fuentes: [],
     evidencia: [],
     siguiente: context.siguiente,
@@ -387,25 +400,34 @@ async function reactToExperience(context) {
   return answered(context, result, null);
 }
 
-export async function askDalia(input = {}) {
+export async function askDalia(input = {}, {
+  env = process.env,
+  origin = 'http://localhost:3002',
+  book,
+  supportData,
+  reportUnanswered = logUnanswered,
+} = {}) {
   const id = asText(input.especie, 80);
   if (!id) throw new Error('Faltan la especie y la pregunta.');
   const mode = MODES.has(input.modo) ? input.modo : 'pregunta';
-  const dossier = dossierFor(id);
+  const dossier = dossierFor(id, book);
   if (!dossier) throw new Error(`El archivo no tiene la especie ${id}.`);
 
-  const knowledge = loadKnowledge();
+  const { knowledge, sonificacion, profiles } = supportData ?? loadSupportData();
   const { chunks, references } = buildCorpus({
     flower: dossier.Flores[0],
     flowerSources: dossier.Fuentes,
     knowledge,
-    sonificacion: readJson(SONIFICATION_PATH, null),
-    perfil: readJson(PROFILES_PATH, {})[id],
+    sonificacion,
+    perfil: profiles[id],
   });
   const validTopics = new Set(TEMAS.map((tema) => tema.id));
   const context = {
     id,
     input,
+    env,
+    origin,
+    reportUnanswered,
     chunks,
     references,
     flower: dossier.Flores[0],

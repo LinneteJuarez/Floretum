@@ -1,7 +1,12 @@
 {
   "name": "floretum",
+  "main": "server/worker.js",
   "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "rules": [{ "type": "Data", "globs": ["**/*.xlsx"], "fallthrough": true }],
   "assets": {
-    "directory": "./dist/pages"
+    "directory": "./dist/pages",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/genius-loci"]
   }
 }
