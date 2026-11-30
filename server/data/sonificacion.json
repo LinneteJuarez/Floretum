@@ -1,0 +1,49 @@
+{
+  "fuente": {
+    "id": "sonificacion",
+    "titulo": "Reglas de sonificación de Floretum",
+    "cita": "Floretum (2026). Reglas de sonificación: cómo el escaneo y la ficha biocultural se convierten en sonido. Documentación del proyecto."
+  },
+  "reglas": [
+    {
+      "id": "timbre",
+      "etiquetas": ["timbre", "instrumento", "floración", "temporada", "piano", "flauta", "arpa", "guitarra"],
+      "texto": "Timbre ← floración. Cada temporada tiene su instrumento: invierno, piano; primavera, flautas; verano, arpa; otoño, guitarra. Si la floración cruza dos temporadas suena la dominante y la otra queda de fondo."
+    },
+    {
+      "id": "tono",
+      "etiquetas": ["tono", "agudo", "grave", "color", "nota", "calidez", "matiz"],
+      "texto": "Tono ← color. Entre más cálido es el matiz de los pétalos, más agudo es el registro; entre más frío, más grave. El matiz también fija la nota base de la escala."
+    },
+    {
+      "id": "intensidad",
+      "etiquetas": ["intensidad", "volumen", "fuerza", "brillo", "apagado"],
+      "texto": "Intensidad ← brillo. Entre más apagado es el color medio del escaneo, menos fuerza tienen las notas y menor es el volumen."
+    },
+    {
+      "id": "duracion",
+      "etiquetas": ["duración", "bucle", "loop", "ciclo", "repite"],
+      "texto": "Duración. Siempre es un bucle de 16 segundos; ningún dato la modifica."
+    },
+    {
+      "id": "melodia",
+      "etiquetas": ["melodía", "uso tradicional", "medicinal", "calmante", "energizante", "pétalos", "contorno", "lento", "rápido"],
+      "texto": "Melodía ← uso tradicional y forma. Los usos calmantes (tranquilizar, suavizar la piel, quitar la tos) vuelven la melodía más lenta; los energizantes (sudar, menstruar) la aceleran. Las notas las escribe la forma de los pétalos: el radio de cada sector del contorno elige el grado de la escala. Mientras la base no registre usos con efecto, la melodía queda neutra, con 16 notas por ciclo."
+    },
+    {
+      "id": "armonia",
+      "etiquetas": ["armonía", "tallo", "hojas", "pétalos", "partes", "capas", "acordes"],
+      "texto": "Armonía. Tallo, hojas y pétalos suenan por turnos, de abajo hacia arriba, nunca todos a la vez. Lo general, timbre y melodía, viene de la floración."
+    },
+    {
+      "id": "ritmo",
+      "etiquetas": ["ritmo", "pulso", "zoom", "rotar", "girar", "rotación", "velocidad", "interacción"],
+      "texto": "Ritmo ← cómo interactúas. Con zoom in el pulso se vuelve más lento; a la distancia de reposo manda el ritmo de la melodía. Al rotar la flor suena un pulso grave cada cierto ángulo recorrido."
+    },
+    {
+      "id": "textura",
+      "etiquetas": ["textura", "puntos", "mouse", "cursor", "hover", "notas largas", "notas cortas", "reverberación", "densidad"],
+      "texto": "Textura ← número de puntos y mouse. Más puntos dan más densidad de acordes y más reverberación. Si mueves el mouse entre pétalos, las notas son cortas y se encimen; si te quedas quieto sobre una parte, son largas."
+    }
+  ]
+}

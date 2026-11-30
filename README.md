@@ -6,9 +6,12 @@ Archivo visual de dalias construido con React, Vite, Three.js y Spark (Gaussian 
 
 ```
 src/
-  main.jsx            página, visor Spark, capa de rayos X y asistente
+  main.jsx            enrutador por hash: "#/" inicio, "#/<id>" visor de esa flor
+  pages/Home.jsx      inicio: título Floretum y cuadrícula de cartas 3D
+  pages/SpecimenPage.jsx  visor de la flor con el anillo de botones y Genius Loci
+  components/         FlowerCard (carta con inclinación 3D), SplatViewer, OrbitMenu, Dock, GeniusLoci
   style.css           sistema visual y responsive
-  data/specimens.js   catálogo de especies y datos botánicos
+  data/specimens.js   catálogo de especies (cada una genera una carta en el inicio)
   lib/scanUrl.js      URL de los escaneos (proxy en dev, R2 en producción)
   audio/              sonificación de la nube de puntos (Tone.js)
   shaders/            material GPU de la nube de puntos
@@ -55,6 +58,7 @@ Los archivos se guardan en `public/scans/` (ignorada por git); súbelos a R2.
 - Compilar: `npm run build` (salida en `dist/pages`). Desplegar: `npx wrangler deploy`.
 - Define `VITE_SCAN_BASE_URL` con la URL HTTPS del bucket R2. Si se omite, usa el bucket `r2.dev` de prueba.
 - En R2, permite `GET` desde el origen del sitio desplegado.
+- Genius Loci recupera fragmentos de la hoja `Flores`/`Fuentes` del xlsx, de `server/data/jardonosofia.json` y de las reglas en `server/data/sonificacion.json`; el modelo solo redacta con lo recuperado y devuelve el id de lo que usó. `node scripts/probe-retrieval.mjs "¿cuánto mide?"` prueba la búsqueda sin llamar al modelo. Las preguntas sin respaldo se guardan en `server/logs/preguntas-sin-respuesta.jsonl` (no se versiona).
 - Agente de sonido: `node scripts/build-sound-profile.mjs` mezcla el CSV de los Gaussianos con la base biocultural y genera `src/data/soundProfiles.json`. Vuelve a correrlo cuando cambie el xlsx o el CSV.
 - Para el agente de la dalia, copia `.env.example` a `.env` y define `OPENROUTER_API_KEY`. En local, la consulta va a `/api/genius-loci`.
 - Para probar el build: `npm run preview -- --mode pages --configLoader native` (requiere permitir `http://localhost:4173` en R2).

@@ -6,3 +6,6 @@ dist/
 
 # Los escaneos pesados viven en R2; los scripts pueden regenerarlos localmente.
 public/scans/
+
+# Preguntas que Genius Loci no pudo verificar (pueden incluir texto de visitantes).
+server/logs/
